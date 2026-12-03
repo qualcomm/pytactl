@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A debug board that is unplugged, or whose USB hub re-enumerates, no longer
+  fails every later command until pytactl is restarted. When a write fails
+  because the device went away, the port is looked up again by serial number,
+  reopened and the write retried once. FTDI ports come back driving the pins
+  as last set, without setting them to their initial values again. If the
+  board is still gone, the command fails with the reason.
+- PSoC and PIC32CX boards no longer call `sys.exit()` from the board worker
+  when a command fails, which killed the request without an answer.
+- A Bughopper V2 board is opened by its serial number, not just its USB
+  vendor and product ids, so with several plugged in each one drives its own
+  board.
+
 ## [3.4] - 2026-12-03
 
 ### Added
