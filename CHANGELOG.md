@@ -7,28 +7,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4] - 2026-12-03
+
 ### Added
 
+- A `listcommands` subcommand lists the commands a debug board supports: the
+  quick methods from its config script and its pin commands
+  ([#46](https://github.com/qualcomm/pytactl/pull/46)).
+- A bundled config for the Bonsai XRV7205 - Twilight V2 board
+  (`TAC_FTDI_96`), synced from upstream.
+- A device catalog entry for the NordAu RIDE with a KARUSSELL V2 debug board
+  (USB descriptor `KARUSSELLV2`), which reuses the NordAu RIDE pinout
+  (`TAC_PIC32CXAuto_54`). pytactl previously failed to start for these
+  boards because it found no config for them
+  ([#50](https://github.com/qualcomm/pytactl/pull/50),
+  [#53](https://github.com/qualcomm/pytactl/pull/53)).
 - Dependabot checks the GitHub Actions and Python dependencies weekly and
   proposes updates once a release is at least seven days old.
-- A `listcommands` subcommand lists the commands a debug board supports: the
-  quick methods from its config script and its pin commands.
 
 ### Changed
 
+- The service is built on flask-restx instead of Flask-RESTful, which is
+  unmaintained. The `Flask-RESTful` dependency is replaced by `flask-restx`.
+  The REST endpoints are unchanged; flask-restx's Swagger UI and
+  `/swagger.json` spec are not served.
 - When no board matches `--serial`, the error now says the board may be
   connected but not accessible and points to the USB permissions section of
   the README. pyusb skips devices it cannot open, so a permissions problem
-  used to be reported only as "board not found".
+  used to be reported only as "board not found"
+  ([#47](https://github.com/qualcomm/pytactl/pull/47)).
 
 ### Fixed
 
 - The service answers a failed quick method or command with the error in the
-  500 response's `message`, instead of a bare "Internal Server Error".
+  500 response's `message`, instead of a bare "Internal Server Error"
+  ([#58](https://github.com/qualcomm/pytactl/pull/58)).
 - In the shell, `<command> 0` sets an FTDI pin LOW. The shell passed the value
   on as a string and FTDI pins treated any non-empty string, including `0`, as
   HIGH. A value that is not an integer is now reported instead of driving the
-  pin.
+  pin ([#60](https://github.com/qualcomm/pytactl/pull/60)).
+- `TAC_FTDI_72` (AmboseliAQ JTAG MUX DC) loads. Upstream added the `edl`,
+  `fastboot` and `uefi` variables its script uses.
+- `TAC_FTDI_73` (Maili MTP8950) no longer drives the undefined `usb1` and
+  `sedl` pins, which made its power and EDL operations fail. `powerOn` drives
+  `usb0` high before pressing the power key, and `bootToSecondaryEDL` drives
+  `pedl` ([#67](https://github.com/qualcomm/pytactl/pull/67)).
+- `pytactl/cli.py` and `pytactl/service.py` no longer carry a shebang line;
+  they are modules, run through the installed entry points.
 
 ## [3.3] - 2026-11-11
 
@@ -321,7 +346,9 @@ so it carries a number of breaking changes for anyone upgrading from 1.4.
 Earlier releases are recorded in the git history and in the
 [GitHub releases](https://github.com/qualcomm/pytactl/releases) page.
 
-[Unreleased]: https://github.com/qualcomm/pytactl/compare/v3.2...HEAD
+[Unreleased]: https://github.com/qualcomm/pytactl/compare/v3.4...HEAD
+[3.4]: https://github.com/qualcomm/pytactl/compare/v3.3...v3.4
+[3.3]: https://github.com/qualcomm/pytactl/compare/v3.2...v3.3
 [3.2]: https://github.com/qualcomm/pytactl/compare/v3.1...v3.2
 [3.1]: https://github.com/qualcomm/pytactl/compare/v3.0...v3.1
 [3.0]: https://github.com/qualcomm/pytactl/compare/v2.0...v3.0
