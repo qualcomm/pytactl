@@ -10,11 +10,13 @@ import sys
 from time import sleep
 from types import MethodType
 
+import pexpect
 import serial
 import serial.tools.list_ports
 import usb
 from pexpect import fdpexpect
 from pyftdi.gpio import GpioAsyncController
+from pyftdi.usbtools import UsbTools
 
 from . import default_config_file, tacconfig
 
@@ -52,6 +54,29 @@ class ConfigScriptError(TACException):
     """A config script pytactl cannot turn into callable board commands."""
 
     detail = "Unable to parse the board configuration script"
+
+
+def call_with_reconnect(name, operation, reconnect, errors=(OSError,)):
+    """Run ``operation``; if it fails with one of ``errors``, reconnect and
+    run it once more.
+
+    A handle opened at startup goes stale when the debug board is unplugged
+    or its USB hub re-enumerates, and every later write through it fails
+    until the process is restarted. ``errors`` are the ones the transport
+    raises for that: pyusb's USBError, pyftdi's FtdiError and pyserial's
+    SerialException are all OSErrors.
+
+    Only the single failed write is retried, not the sequence it belongs to,
+    so steps that already reached the board are not repeated. If the device
+    has not come back, ``reconnect`` raises and that error is what the
+    caller sees.
+    """
+    try:
+        return operation()
+    except errors as e:
+        logger.warning(f"{name}: {e}; reconnecting and retrying once")
+        reconnect()
+        return operation()
 
 
 class Board(dict):
@@ -454,7 +479,30 @@ class BughopperV1Board(Board):
         )
 
         wValue = bitmask | (BITMODE_CBUS << 8)
-        self.usb_device.ctrl_transfer(bmRequestType, SIO_SET_BITMODE_REQUEST, wValue)
+        call_with_reconnect(
+            self.usb_device.serial_number,
+            lambda: self.usb_device.ctrl_transfer(
+                bmRequestType, SIO_SET_BITMODE_REQUEST, wValue
+            ),
+            self._reconnect,
+        )
+
+    def _reconnect(self):
+        # Every write carries the full CBUS state, so there is nothing to
+        # restore: the next write puts all the lines where they belong.
+        old = self.usb_device
+        try:
+            usb.util.dispose_resources(old)
+        except Exception as e:
+            logger.debug(f"{old.serial_number}: releasing the old handle: {e}")
+        device = usb.core.find(
+            idVendor=old.idVendor,
+            idProduct=old.idProduct,
+            serial_number=old.serial_number,
+        )
+        if device is None:
+            raise TACException(f"No USB device found for {old.serial_number}")
+        self.usb_device = device
 
     def powerOn(self):
         logger.debug("Power cycle to normal boot mode")
@@ -515,8 +563,10 @@ class BughopperV1Board(Board):
 class BughopperV2Board(Board):
     def __init__(self, usb_device):
         Board.__init__(self)
-        self.usb_device = hid.Device(usb_device.idVendor, usb_device.idProduct)
-        self.usb_device.serial_number = self.usb_device.serial
+        self.vendor_id = usb_device.idVendor
+        self.product_id = usb_device.idProduct
+        self.serial_number = usb_device.serial_number
+        self.usb_device = self._open()
         self.quick_methods.update({"powerOn": QuickMethod(self, "powerOn")})
         self.quick_methods.update({"bootToEDL": QuickMethod(self, "bootToEDL")})
         self.quick_methods.update({"powerOff": QuickMethod(self, "powerOff")})
@@ -539,7 +589,29 @@ class BughopperV2Board(Board):
         # byte would be swallowed as a (non-existent) report ID and stripped,
         # so the firmware never sees the GPIO command. Prepending 0x00 keeps the
         # [command, gpio_value, mask] payload intact on every platform.
-        self.usb_device.write(bytes([0x00, command, gpio_value, mask]))
+        payload = bytes([0x00, command, gpio_value, mask])
+        call_with_reconnect(
+            self.serial_number,
+            lambda: self.usb_device.write(payload),
+            self._reconnect,
+            (OSError, getattr(hid, "HIDException", OSError)),
+        )
+
+    def _open(self):
+        # Open by serial number as well as VID/PID: with VID/PID alone hidapi
+        # opens the first Bughopper V2 it finds, whichever board was asked for.
+        device = hid.Device(self.vendor_id, self.product_id, serial=self.serial_number)
+        device.serial_number = self.serial_number
+        return device
+
+    def _reconnect(self):
+        # The firmware keeps the GPIO state and each write names the lines it
+        # changes, so reopening the device is all there is to do.
+        try:
+            self.usb_device.close()
+        except Exception as e:
+            logger.debug(f"{self.serial_number}: closing the old handle: {e}")
+        self.usb_device = self._open()
 
     def powerOn(self):
         logger.debug("Power cycle to normal boot mode")
@@ -992,92 +1064,115 @@ class DummyPort(Port):
         logger.info(f"Closing port {self.bus}")
 
 
-class PsocPort(Port):
+class SerialPort(Port):
+    """A debug board driven over its CDC serial port.
+
+    The port stays open between commands. If a write fails because the tty
+    went away (a USB reset replaces it, possibly under a new name), the port
+    is looked up again by USB serial number, reopened and the write retried
+    once. The firmware holds the pin state, so nothing has to be restored.
+    """
+
+    timeout = None
+    # Errors that mean the tty went away: pyserial's SerialException is an
+    # OSError, and so is a write to a tty that has gone (EIO).
+    device_errors = (OSError,)
+
     def __init__(self, serialid):
         Port.__init__(self, None, serialid)
-        self.serial_port = None
-        for port in serial.tools.list_ports.comports():
-            if port.serial_number == serialid:
-                self.serial_port = port.device
-                break
-
-        self.expect_connection = None
-
-        self.connection = serial.Serial()
-        self.connection.baudrate = 115200
-        self.connection.port = self.serial_port
+        self.connection = None
         try:
-            self.connection.open()
-        except serial.SerialException as e:
-            logger.error("Serial Exception")
+            self._open()
+        except TACException as e:
             logger.error(e)
             sys.exit(1)
-        self.expect_connection = fdpexpect.fdspawn(self.connection)
-        if not self.expect_connection.isalive():
-            logger.error("Expect connection not created")
-            sys.exit(1)
+
+    def _open(self):
+        device = None
+        for port in serial.tools.list_ports.comports():
+            if port.serial_number == self.serial:
+                device = port.device
+                break
+        if device is None:
+            raise TACException(f"No serial port found for {self.serial}")
+        try:
+            self.connection = serial.Serial(
+                device, baudrate=115200, timeout=self.timeout
+            )
+        except serial.SerialException as e:
+            raise TACException(f"Unable to open {device}: {e}") from e
+
+    def reconnect(self):
+        try:
+            self.close()
+        except Exception as e:
+            logger.debug(f"{self.serial}: closing the old port: {e}")
+        # Forget the old port before reopening, so a failed reopen leaves
+        # nothing behind that the next command could write through: its file
+        # descriptor number may already belong to another board's tty.
+        self.connection = None
+        self._open()
+
+    def send(self, message):
+        if self.connection is None:
+            # The last reconnect failed because the board was still gone.
+            self._open()
+        call_with_reconnect(
+            self.serial,
+            lambda: self._send(message),
+            self.reconnect,
+            self.device_errors,
+        )
+
+    def _send(self, message):
+        raise NotImplementedError()
 
     def close(self):
         if self.connection and self.connection.is_open:
             self.connection.close()
 
+
+class PsocPort(SerialPort):
+    # A gone tty shows up as EOF on the expect side. TIMEOUT is not retried:
+    # it means the firmware did not answer, not that the port went away.
+    device_errors = (OSError, pexpect.EOF)
+
+    def _open(self):
+        self.expect_connection = None
+        super()._open()
+        self.expect_connection = fdpexpect.fdspawn(self.connection)
+        if not self.expect_connection.isalive():
+            device = self.connection.port
+            self.close()
+            self.connection = None
+            raise TACException(f"No expect connection to {device}")
+
+    def _send(self, message):
+        self.expect_connection.send("\r")
+        self.expect_connection.expect("CMD")
+        self.expect_connection.send(f"{message}\r")
+        self.expect_connection.expect("ok")
+
     def call_method(self, method, value):
         logger.debug(f"Calling {method} {value}")
-        if self.expect_connection and self.expect_connection.isalive():
-            self.expect_connection.send("\r")
-            self.expect_connection.expect("CMD")
-            message = f"{method} {value}\r"
-
-            self.expect_connection.send(message)
-            self.expect_connection.expect("ok")
-        else:
-            logger.error("No expect connection")
-            sys.exit(1)
+        self.send(f"{method} {value}")
 
     def write(self, value, pin=None):
         if not pin:
             logger.warning("No pin selected")
             return
-        if self.expect_connection and self.expect_connection.isalive():
-            self.expect_connection.send("\r")
-            self.expect_connection.expect("CMD")
-            message = f"pin {value} {pin}\r"
-
-            self.expect_connection.send(message)
-            self.expect_connection.expect("ok")
-        else:
-            logger.error("No expect connection")
-            sys.exit(1)
+        self.send(f"pin {value} {pin}")
 
 
-class Pic32cxPort(Port):
-    def __init__(self, serialid):
-        Port.__init__(self, None, serialid)
-        self.serial_port = None
-        for port in serial.tools.list_ports.comports():
-            if port.serial_number == serialid:
-                self.serial_port = port.device
-                break
+class Pic32cxPort(SerialPort):
+    timeout = 0.5
 
-        if self.serial_port is None:
-            logger.error(f"No serial port found for {serialid}")
-            sys.exit(1)
-
-        self.connection = serial.Serial()
-        self.connection.baudrate = 115200
-        self.connection.timeout = 0.5
-        self.connection.port = self.serial_port
-        try:
-            self.connection.open()
-        except serial.SerialException as e:
-            logger.error("Serial Exception")
-            logger.error(e)
-            sys.exit(1)
-
+    def _open(self):
+        super()._open()
         # Clear any pending data in the firmware's command buffer.
-        self.__send("echo 1")
+        self._send("echo 1")
 
-    def __send(self, message):
+    def _send(self, message):
         logger.debug(f"Sending: {message}")
         self.connection.reset_input_buffer()
         self.connection.write(f"{message}\n".encode())
@@ -1094,11 +1189,7 @@ class Pic32cxPort(Port):
         pin_str = str(pin)
         if len(pin_str) < 3:
             pin_str = "0" + pin_str
-        self.__send(f"CONF:DIG:ON {int(bool(value))} (@{pin_str})")
-
-    def close(self):
-        if self.connection and self.connection.is_open:
-            self.connection.close()
+        self.send(f"CONF:DIG:ON {int(bool(value))} (@{pin_str})")
 
 
 class FtdiPort(Port):
@@ -1115,7 +1206,29 @@ class FtdiPort(Port):
     def write(self, value, pin=None):
         self.status = value
         logger.debug(f"Port {self.bus} value: 0x{self.status:02X}")
-        self.gpio.write(self.status)
+        call_with_reconnect(
+            self.url, lambda: self.gpio.write(self.status), self.reconnect
+        )
+
+    def reconnect(self):
+        """Reopen the port after the FTDI chip went away, keeping the outputs.
+
+        The pins are not initialised again: the port comes back driving
+        ``status``, the last value written, so lines the client set stay where
+        it put them. If the debug board lost power while it was gone, its
+        outputs had reset anyway, and this puts them back.
+        """
+        try:
+            # freeze: closing must not reset the port and release the outputs.
+            self.gpio.close(freeze=True)
+        except Exception as e:
+            logger.debug(f"{self.url}: closing the old handle: {e}")
+        # pyftdi caches what it enumerated; a replugged chip may be at a new
+        # USB address.
+        UsbTools.flush_cache()
+        self.gpio = GpioAsyncController()
+        self.gpio.configure(self.url, direction=self.direction, initial=self.status)
+        logger.warning(f"{self.url}: reconnected, outputs set to 0x{self.status:02X}")
 
     def close(self):
         logger.debug(f"Closing port {self.bus}")
