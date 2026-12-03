@@ -166,7 +166,6 @@ XFAIL_EXECUTE = {
         "drives sedl/usb1, and sumxs2 which looks like a typo for the board's smuxs2"
     ),
     "TAC_FTDI_69.pinout.json": "drives pkey/voldn/volup; M.2 card has no such pins",
-    "TAC_FTDI_73.pinout.json": "drives sedl/usb1; board defines neither",
 }
 
 

@@ -11,6 +11,11 @@
             "fingerprint": "sha256:a9aa06107d7debbc51f00d24c40d6530328b3ff316c2c4aece2abb605ac8de5a",
             "upstream_commit": "03cddde77c5c72ef2b0753683e8ad4f8fc5ce6f8"
         },
+        "TAC_FTDI_73.pinout.json": {
+            "note": "pytactl 7622bfe drops usb1, a pin the config does not define, from the power sequences and drives usb0 high in powerOn before the power key press; upstream leaves usb0 low on every power-on path. bootToSecondaryEDL drives pedl instead of sedl, which the config does not define either, so it is the same as bootToEDL.",
+            "fingerprint": "sha256:5a6e668db0061e4441840f695b145e5889000b7c1bc752941185c196294f56ca",
+            "upstream_commit": "9b512ec930425ab0ac09546b826151e07f2a656d"
+        },
         "TAC_FTDI_77.pinout.json": {
             "note": "Upstream 9caf84f drops powerOff (with powerOnTheDevice and powerOffTheDevice), which pytactl requires, adds BootOutEDL, drives an sedl pin the config does not define and shortens the reset delay from 20000 to 17000 ms. pytactl keeps the previous version.",
             "fingerprint": "sha256:49ea180c9d09c5f2733ddddd4ad24084b0c92852f299d76ff2525b636c61796a",
