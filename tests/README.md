@@ -180,7 +180,7 @@ when invoked. pytactl names the commands in a warning at load time:
 | `TAC_FTDI_23`, `TAC_FTDI_69` | `pkey`, `voldn`, `volup` — M.2 modem cards with no buttons |
 | `TAC_FTDI_29` | `battery`, `pedl`, `pkey`, `sedl`, `usb0`, `voldn`, `volup` — a phone script on an RF switch box, whose only pins are `VC1`–`VC3` |
 | `TAC_FTDI_56` | `usb1` — board only defines `usb0` |
-| `TAC_FTDI_65`, `TAC_FTDI_73` | `sedl`, `usb1` |
+| `TAC_FTDI_65` | `sedl`, `usb1` |
 | `TAC_FTDI_67` | `sedl`, `usb1`, and `sumxs2` — which looks like a transposition typo for the board's own `smuxs2` |
 
 ## Fixed rather than carried
@@ -193,7 +193,12 @@ The fix is in the config files, not in the parser. Config scripts indent stateme
 a single tab, `installconfigs`/`convertconfigs` re-indent them on import (logging each
 file they touch), and the parser *requires* the tab — a config that does not follow the
 format is reported against, with the offending line numbers, rather than quietly
-accepted. All three now load and run. See `tests/test_script_parsing.py` for the parser
+accepted. All three now load and run.
+
+`TAC_FTDI_73` used to be carried as `XFAIL_EXECUTE`: its script drove `sedl` and
+`usb1`, which the board does not define. pytactl's copy of the config drives `pedl` and
+`usb0` instead (recorded as a known upstream difference in
+`scripts/known-config-differences.json`). See `tests/test_script_parsing.py` for the parser
 side and `test_normalize_script_indentation` / `test_bundled_scripts_are_tab_indented`
 in `tests/test_tacconfig.py` for the import side.
 
