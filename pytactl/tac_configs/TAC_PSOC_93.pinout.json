@@ -1,0 +1,199 @@
+{
+    "$schema": "https://qualcomm.github.io/tac/schemas/pinout-1.0.json",
+    "format": "tac-pinout",
+    "schema_version": "1.0",
+    "source": {
+        "repository": "https://github.com/qualcomm/qcom-test-automation-controller.git",
+        "commit": "fb596eb8beae6dc914d56b2039ab46fbcc0b120e",
+        "path": "configurations",
+        "file": "TAC_PSOC_93.tcnf"
+    },
+    "description": "DRACO_LEMANS_IOT_PSOC",
+    "name": "DRACO_LEMANS_IOT_PSOC",
+    "platform_id": 93,
+    "platform_type": "PSOC",
+    "reset_enabled": false,
+    "script": "def powerOff() \nlogComment ====== powerOffTheDevice sequence start ======\n \nbattery 1\n \nlogComment ====== powerOffTheDevice sequence finish ======\n \n \ndef powerOn()\nlogComment ====== powerOnTheDevice sequence start ======\n \nbattery 0\n \nlogComment ====== powerOnTheDevice sequence finish ======\n \n \ndef reset()\nlogComment ====== reset start ======\n \npowerOff\ndelay 1500\npowerOn\n \nlogComment ====== reset finish ======\n \n \ndef bootToEDL()\nlogComment ====== s1_md_sail_edl start ======\n \npowerOff\npedl 1\n\tsedl 1\ndelay 1500\npowerOn\ndelay 5000\ndelay $Optional_GPIO_Hold_Time\npedl 0\n\tsedl 0\n \nlogComment ======  s1_md_sail_edl finish ======\n \n \ndef bootToSecondaryEDL()\nlogComment ====== s1_sail_edl start ======\n \npowerOff\n\tsedl 1\ndelay 1500\npowerOn\ndelay 5000\ndelay $Optional_GPIO_Hold_Time\n\tsedl 0\n \nlogComment ======  s1_sail_edl finish ======\n \n \ndef bootToUEFI()\nlogComment ====== s1_uefi start ======\n \nreset\n\tpkey 0\nuefi 1\npkey 1\ndelay 8000\ndelay $Optional_GPIO_Hold_Time\npkey 0\n\tuefi 0\n \nlogComment ======s1_uefi finish ======\n \n \ndef bootToFastboot()\nlogComment ====== s1_fastboot start ======\n \npowerOff\n\tdelay 1500\nfastboot 1\ndelay 500\npowerOn\ndelay 8000\ndelay $Optional_GPIO_Hold_Time\nfastboot 0\n \nlogComment ====== s1_fastboot finish ======",
+    "supportedFirmwareVer": [
+        15,
+        18,
+        19
+    ],
+    "usb_descriptor": "",
+    "pins": [
+        {
+            "classic_action": "TAC_SOFT_RESET",
+            "command": "eud",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "15"
+        },
+        {
+            "classic_action": "TC_EUD_EARLY_BOOT_EN",
+            "command": "uefi",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "16"
+        },
+        {
+            "classic_action": "TAC_UIM1_DIS",
+            "command": "fastboot",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "18"
+        },
+        {
+            "classic_action": "TAC_UIM2_DIS",
+            "command": "uim2",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "19"
+        },
+        {
+            "classic_action": "TAC_HEADSET_DIS",
+            "command": "headset",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "21"
+        },
+        {
+            "classic_action": "",
+            "command": "",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "29"
+        },
+        {
+            "classic_action": "TAC_VOL_UP",
+            "command": "mode0",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "34"
+        },
+        {
+            "classic_action": "TAC_USB1_DIS",
+            "command": "usb1",
+            "initial_value": false,
+            "initialization_priority": 2,
+            "inverted": false,
+            "pin_number": "36"
+        },
+        {
+            "classic_action": "TAC_FORCE_PS_HOLD",
+            "command": "pshold",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "37"
+        },
+        {
+            "classic_action": "",
+            "command": "",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "38"
+        },
+        {
+            "classic_action": "",
+            "command": "",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "39"
+        },
+        {
+            "classic_action": "",
+            "command": "",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "46"
+        },
+        {
+            "classic_action": "TAC_SDCARD_DISC",
+            "command": "sresn",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "47"
+        },
+        {
+            "classic_action": "",
+            "command": "<type a command>",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "48"
+        },
+        {
+            "classic_action": "",
+            "command": "<type a command>",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "49"
+        },
+        {
+            "classic_action": "TAC_TC_START",
+            "command": "pkey",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "50"
+        },
+        {
+            "classic_action": "TAC_RESET_PRI",
+            "command": "mode1",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "51"
+        },
+        {
+            "classic_action": "TAC_POWER_OFF",
+            "command": "battery",
+            "initial_value": false,
+            "initialization_priority": 2,
+            "inverted": false,
+            "pin_number": "53"
+        },
+        {
+            "classic_action": "TAC_SW_DWNLD_PRI",
+            "command": "pedl",
+            "initial_value": false,
+            "initialization_priority": -1,
+            "inverted": false,
+            "pin_number": "54"
+        },
+        {
+            "classic_action": "TAC_USB0_DIS",
+            "command": "sedl",
+            "initial_value": false,
+            "initialization_priority": 2,
+            "inverted": false,
+            "pin_number": "55"
+        }
+    ],
+    "variables": [
+        {
+            "default_value": "1300",
+            "name": "edl"
+        },
+        {
+            "default_value": "8000",
+            "name": "fastboot"
+        },
+        {
+            "default_value": "8000",
+            "name": "uefi"
+        }
+    ]
+}

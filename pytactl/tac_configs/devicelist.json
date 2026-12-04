@@ -671,6 +671,19 @@
             "chip2BusSet": 0,
             "chip3BusSet": 0,
             "chip4BusSet": 0,
+            "configPath": "TAC_FTDI_68.pinout.json",
+            "debugBoardType": 3,
+            "description": "FTDI-LITE SDX95 QMP5",
+            "name": "SDX95 QMP5",
+            "platform_id": 68,
+            "revision": 3,
+            "usb_descriptor": "ALPACA-LITE SDX95 QMP5"
+        },
+        {
+            "chip1BusSet": 12,
+            "chip2BusSet": 0,
+            "chip3BusSet": 0,
+            "chip4BusSet": 0,
             "configPath": "TAC_FTDI_69.pinout.json",
             "debugBoardType": 3,
             "description": "FTDI-LITE SDX95 M.2",
@@ -750,7 +763,7 @@
             "description": "ALPACA-LITE KARNALI QCB DT",
             "name": "KARNALI QCB DT",
             "platform_id": 77,
-            "revision": 84,
+            "revision": 111,
             "usb_descriptor": "ALPACA-LITE KARNALI QCB DT"
         },
         {
@@ -803,13 +816,52 @@
             "usb_descriptor": ""
         },
         {
-            "configPath": "TAC_PIC32CXAuto_54.pinout.json",
-            "debugBoardType": 4,
-            "description": "NordAu RIDE (KARUSSELL V2 debug board)",
-            "name": "NordAu RIDE V2",
-            "platform_id": 54,
-            "revision": 6,
-            "usb_descriptor": "KARUSSELLV2"
+            "chip1BusSet": 12,
+            "chip2BusSet": 0,
+            "chip3BusSet": 0,
+            "chip4BusSet": 0,
+            "configPath": "TAC_FTDI_90.pinout.json",
+            "debugBoardType": 3,
+            "description": "MTP7950 (Mavros) FTDI IO",
+            "name": "Mavros MTP7950",
+            "platform_id": 90,
+            "revision": 33,
+            "usb_descriptor": "ALPACA-LITE MTP7950"
+        },
+        {
+            "chip1BusSet": 12,
+            "chip2BusSet": 0,
+            "chip3BusSet": 0,
+            "chip4BusSet": 0,
+            "configPath": "TAC_FTDI_91.pinout.json",
+            "debugBoardType": 3,
+            "description": "FTDI-LITE SDX85 QMP",
+            "name": "SDX85 QMP",
+            "platform_id": 91,
+            "revision": 10,
+            "usb_descriptor": "ALPACA-LITE SDX85 QMP"
+        },
+        {
+            "configPath": "TAC_PSOC_93.pinout.json",
+            "debugBoardType": 2,
+            "description": "DRACO_LEMANS_IOT_PSOC",
+            "name": "DRACO_LEMANS_IOT_PSOC",
+            "platform_id": 93,
+            "revision": 3,
+            "usb_descriptor": ""
+        },
+        {
+            "chip1BusSet": 12,
+            "chip2BusSet": 0,
+            "chip3BusSet": 0,
+            "chip4BusSet": 0,
+            "configPath": "TAC_FTDI_94.pinout.json",
+            "debugBoardType": 3,
+            "description": "ALPACA-LITE HONU CDP",
+            "name": "Honu CDP",
+            "platform_id": 94,
+            "revision": 27,
+            "usb_descriptor": "ALPACA-LITE HONU CDP"
         },
         {
             "chip1BusSet": 8,
@@ -823,7 +875,20 @@
             "platform_id": 96,
             "revision": 38,
             "usb_descriptor": "ALPACA-LITE FOR BONSAI-TWILIGHT V2"
+        },
+        {
+            "chip1BusSet": 12,
+            "chip2BusSet": 0,
+            "chip3BusSet": 0,
+            "chip4BusSet": 0,
+            "configPath": "TAC_FTDI_99.pinout.json",
+            "debugBoardType": 3,
+            "description": "AR TAC config",
+            "name": "CACAO (XRV5100/XRV5105)",
+            "platform_id": 99,
+            "revision": 34,
+            "usb_descriptor": "ALPACA-LITE FOR AR"
         }
     ],
-    "modification_date": "Thu Nov 6 00:00:00 2026"
+    "modification_date": "Wed Nov 25 19:27:30 2026"
 }
