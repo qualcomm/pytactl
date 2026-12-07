@@ -1,0 +1,249 @@
+{
+    "$schema": "https://qualcomm.github.io/tac/schemas/pinout-1.0.json",
+    "format": "tac-pinout",
+    "schema_version": "1.0",
+    "source": {
+        "repository": "https://github.com/qualcomm/qcom-test-automation-controller.git",
+        "commit": "9b512ec930425ab0ac09546b826151e07f2a656d",
+        "path": "configurations",
+        "file": "TAC_PIC32CXAuto_86.tcnf"
+    },
+    "description": "NordAU/SecaAU RIDE",
+    "name": "NordAU/SecaAU RIDE",
+    "platform_id": 86,
+    "platform_type": "PIC32CXAuto",
+    "reset_enabled": false,
+    "script": "def powerOff()\n\tlogComment ====== powerOff start ======\n\n\n\tbattery 1\n\n\n\tlogComment ====== powerOff finish ======\n\ndef powerOn()\n\tlogComment ====== powerOn start ======\n\n\n\tbattery 1\n\tdelay 900\n\tbattery 0\n\n\tlogComment ====== powerOn finish ======\n\ndef bootToEDL()\n\tlogComment ====== bootToEDL start ======\n\n\tsedl 0\n\tuefi 0\n\tbattery 1\n\tpms_wdog_dis 1\n\tpedl 1\n\tsedl 1\n\tdelay 900\n\tbattery 0\n\tdelay $edl\n\tpedl 0\n\tsedl 0\n\tpms_wdog_dis 0\n\n\tlogComment ====== bootToEDL finish ======\n\ndef bootToSecondaryEDL()\n\tlogComment ====== bootToSecondaryEDL start ======\n\n\tpedl 0\n\tuefi 0\n\tbattery 1\n\tpms_wdog_dis 1\n\tsedl 1\n\tdelay 900\n\tbattery 0\n\tdelay $edl\n\tsedl 0\n\tpms_wdog_dis 0\n\n\tlogComment ====== bootToSecondaryEDL finish ======\n\ndef bootToUEFI()\n\tlogComment ====== bootToUEFIMenu start ======\n\n\tkkpwr 1\n\tuefi 1\n\tpms_wdog_dis 1\n\tbattery 1\n\tdelay 900\n\tbattery 0\n\tdelay $uefi\n\tuefi 0\n\tkkpwr 0\n\tpms_wdog_dis 0\n\ndef bootToFastboot()\n\tlogComment ====== bootToFastboot start ======\n\n\tpedl 0\n\tsedl 0\n\tuefi 0\n\tsfastboot 0\n\tbattery 1\n\tfastboot 1\n\tpms_wdog_dis 1\n\tdelay 900\n\tbattery 0\n\tdelay $fastboot\n\tfastboot 0\n\tpms_wdog_dis 0\n\n\tlogComment ====== bootToFastboot finished ======\n\ndef bootToSecondaryFastboot()\n\tlogComment ====== bootToSecondaryFastboot start ======\n\n\tpedl 0\n\tsedl 0\n\tuefi 0\n\tbattery 1\n\tsfastboot 1\n\tfastboot 1\n\tpms_wdog_dis 1\n\tdelay 900\n\tbattery 0\n\tdelay $fastboot\n\tsfastboot 0\n\tfastboot 0\n\tpms_wdog_dis 0\n\n\tlogComment ====== bootToSecondaryFastboot finished ======\n",
+    "usb_descriptor": "KARUSSELLV2",
+    "pins": [
+        {
+            "command": "kratos",
+            "inverted": false,
+            "pin_number": 110
+        },
+        {
+            "command": "forcemdpshold",
+            "inverted": false,
+            "pin_number": 120
+        },
+        {
+            "command": "iic7",
+            "inverted": false,
+            "pin_number": 320
+        },
+        {
+            "command": "pcie2",
+            "inverted": false,
+            "pin_number": 101
+        },
+        {
+            "command": "iic4",
+            "inverted": false,
+            "pin_number": 111
+        },
+        {
+            "command": "eud",
+            "inverted": false,
+            "pin_number": 311
+        },
+        {
+            "command": "forcesspshold",
+            "inverted": false,
+            "pin_number": 121
+        },
+        {
+            "command": "iic13",
+            "inverted": false,
+            "pin_number": 221
+        },
+        {
+            "command": "fastboot",
+            "inverted": false,
+            "pin_number": 321
+        },
+        {
+            "command": "pcie3",
+            "inverted": false,
+            "pin_number": 102
+        },
+        {
+            "command": "usb1",
+            "inverted": false,
+            "pin_number": 312
+        },
+        {
+            "command": "iic10",
+            "inverted": false,
+            "pin_number": 103
+        },
+        {
+            "command": "",
+            "inverted": false,
+            "pin_number": 123
+        },
+        {
+            "command": "",
+            "inverted": false,
+            "pin_number": 204
+        },
+        {
+            "command": "ethwake",
+            "inverted": false,
+            "pin_number": 114
+        },
+        {
+            "command": "inputpoff",
+            "inverted": false,
+            "pin_number": 224
+        },
+        {
+            "command": "usb2",
+            "inverted": false,
+            "pin_number": 205
+        },
+        {
+            "command": "canwake",
+            "inverted": false,
+            "pin_number": 115
+        },
+        {
+            "command": "mode1",
+            "inverted": false,
+            "pin_number": 215
+        },
+        {
+            "command": "inputpms",
+            "inverted": false,
+            "pin_number": 225
+        },
+        {
+            "command": "inputpwr",
+            "inverted": false,
+            "pin_number": 206
+        },
+        {
+            "command": "sfastboot",
+            "inverted": false,
+            "pin_number": 116
+        },
+        {
+            "command": "pedl",
+            "inverted": false,
+            "pin_number": 216
+        },
+        {
+            "command": "pcie0",
+            "inverted": false,
+            "pin_number": 226
+        },
+        {
+            "command": "mode0",
+            "inverted": false,
+            "pin_number": 207
+        },
+        {
+            "command": "iic5",
+            "inverted": false,
+            "pin_number": 117
+        },
+        {
+            "command": "qccblden",
+            "inverted": false,
+            "pin_number": 227
+        },
+        {
+            "command": "sbattery",
+            "inverted": false,
+            "pin_number": 118
+        },
+        {
+            "command": "usb0",
+            "inverted": false,
+            "pin_number": 128
+        },
+        {
+            "command": "mode2",
+            "inverted": false,
+            "pin_number": 228
+        },
+        {
+            "command": "spshold",
+            "inverted": false,
+            "pin_number": 119
+        },
+        {
+            "command": "sedl",
+            "inverted": false,
+            "pin_number": 219
+        },
+        {
+            "command": "pgood",
+            "inverted": false,
+            "pin_number": 129
+        },
+        {
+            "command": "sresn",
+            "inverted": false,
+            "pin_number": 10
+        },
+        {
+            "command": "pkey",
+            "inverted": false,
+            "pin_number": 20
+        },
+        {
+            "command": "pmspwr",
+            "inverted": false,
+            "pin_number": 11
+        },
+        {
+            "command": "pms_wdog_dis",
+            "inverted": false,
+            "pin_number": 21
+        },
+        {
+            "command": "uefi",
+            "inverted": false,
+            "pin_number": 16
+        },
+        {
+            "command": "INH",
+            "inverted": false,
+            "pin_number": 27
+        },
+        {
+            "command": "iic2",
+            "inverted": false,
+            "pin_number": 3
+        },
+        {
+            "command": "battery",
+            "inverted": true,
+            "pin_number": 4
+        },
+        {
+            "command": "kkpwr",
+            "inverted": false,
+            "pin_number": 6
+        },
+        {
+            "command": "pshold",
+            "inverted": false,
+            "pin_number": 7
+        }
+    ],
+    "variables": [
+        {
+            "default_value": "2500",
+            "name": "edl"
+        },
+        {
+            "default_value": "12000",
+            "name": "fastboot"
+        },
+        {
+            "default_value": "13000",
+            "name": "uefi"
+        }
+    ]
+}
