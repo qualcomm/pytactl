@@ -21,6 +21,11 @@
             "fingerprint": "sha256:49ea180c9d09c5f2733ddddd4ad24084b0c92852f299d76ff2525b636c61796a",
             "upstream_commit": "dea44b10c90e79af86b6a433ef0f41c198585721"
         },
+        "TAC_FTDI_90.pinout.json": {
+            "note": "pytactl drops usb1, a pin the config does not define, from powerOffTheDevice and powerOnTheDevice, and drops bootToSecondaryEDL, which drives sedl, a pin the config does not define either. Both look like copy-paste errors upstream.",
+            "fingerprint": "sha256:bf4be526c0d743c8e9e16e41c914d4a19ba748be3b66eb0bcea60cf820ac82a9",
+            "upstream_commit": "9b512ec930425ab0ac09546b826151e07f2a656d"
+        },
         "TAC_PSOC_35.pinout.json": {
             "note": "pytactl 8f2c5eb shortens powerDelay from 18000 to 2000 ms; the upstream value makes RB1 reboot after it has started booting.",
             "fingerprint": "sha256:e1d03cd8f5b7d0b53f94c58013bfebd63af11800dae1d988da3b1a783d5f400a",
@@ -36,10 +41,10 @@
             "fingerprint": "sha256:feb877c76490f7088133f9cd04f02e46f24271fea728fd44fb502a4b0bc4ea5f",
             "upstream_commit": "03cddde77c5c72ef2b0753683e8ad4f8fc5ce6f8"
         },
-        "devicelist.json": {
-            "note": "pytactl be3c09c adds a NordAu RIDE V2 entry (usb_descriptor KARUSSELLV2, TAC_PIC32CXAuto_54.pinout.json) that upstream does not have. PyTAC reports the KARUSSELL V2 debug board as KARUSSELLV2, so without it pytactl cannot match the board to its config. The vendored modification_date is kept as well.",
-            "fingerprint": "sha256:20d1995fa4dfbf94efee1483ee24490d17a972566c5f095ef58282bd4368fd2a",
-            "upstream_commit": "ad2e8cfe47a13c7771ce474f64eecee3941955fa"
+        "TAC_PSOC_93.pinout.json": {
+            "note": "pytactl declares Optional_GPIO_Hold_Time (default 0, as in TAC_PSOC_17 and TAC_PSOC_57) and indents the script's statements with one tab. The upstream script delays by $Optional_GPIO_Hold_Time in bootToEDL, bootToSecondaryEDL, bootToUEFI and bootToFastboot but the config never declares it; QTAC logs it as undefined and delays 0 ms. Most statements are not indented under their def; QTAC trims every line so it does not matter there, but pytactl needs the indentation to run the script. The statements themselves are unchanged.",
+            "fingerprint": "sha256:6208f5713816e391e7d2d2832ca9fa4dc0dbef43156b61ffee91759bf162ff19",
+            "upstream_commit": "9b512ec930425ab0ac09546b826151e07f2a656d"
         }
     }
 }
