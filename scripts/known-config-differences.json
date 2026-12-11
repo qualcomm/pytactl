@@ -21,6 +21,11 @@
             "fingerprint": "sha256:49ea180c9d09c5f2733ddddd4ad24084b0c92852f299d76ff2525b636c61796a",
             "upstream_commit": "dea44b10c90e79af86b6a433ef0f41c198585721"
         },
+        "TAC_FTDI_90.pinout.json": {
+            "note": "pytactl drops usb1, a pin the config does not define, from powerOffTheDevice and powerOnTheDevice, and drops bootToSecondaryEDL, which drives sedl, a pin the config does not define either. Both look like copy-paste errors upstream.",
+            "fingerprint": "sha256:bf4be526c0d743c8e9e16e41c914d4a19ba748be3b66eb0bcea60cf820ac82a9",
+            "upstream_commit": "9b512ec930425ab0ac09546b826151e07f2a656d"
+        },
         "TAC_PSOC_35.pinout.json": {
             "note": "pytactl 8f2c5eb shortens powerDelay from 18000 to 2000 ms; the upstream value makes RB1 reboot after it has started booting.",
             "fingerprint": "sha256:e1d03cd8f5b7d0b53f94c58013bfebd63af11800dae1d988da3b1a783d5f400a",
