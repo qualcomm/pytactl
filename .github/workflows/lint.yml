@@ -22,7 +22,7 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install ruff==0.15.17  # pin ruff version for consistent results
+        pip install ruff==0.17.6  # pin ruff version for consistent results
     - name: Analysing the code with ruff
       run: |
         make lint
