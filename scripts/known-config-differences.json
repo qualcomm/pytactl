@@ -16,6 +16,11 @@
             "fingerprint": "sha256:5a6e668db0061e4441840f695b145e5889000b7c1bc752941185c196294f56ca",
             "upstream_commit": "9b512ec930425ab0ac09546b826151e07f2a656d"
         },
+        "TAC_FTDI_75.pinout.json": {
+            "note": "pytactl drops `delay $8000` from bootToUEFI. The config declares no variables, so pytactl refuses to load it; QTAC rejects the line as an invalid delay argument and runs the sequence without it, so the timing is unchanged.",
+            "fingerprint": "sha256:9c011d86a0777791fba62644d047ea2913f992631b52f74df9c0d078d772995d",
+            "upstream_commit": "19dfb6156af99c7b305a4b1d6961d15924c539ff"
+        },
         "TAC_FTDI_77.pinout.json": {
             "note": "Upstream 9caf84f drops powerOff (with powerOnTheDevice and powerOffTheDevice), which pytactl requires, adds BootOutEDL, drives an sedl pin the config does not define and shortens the reset delay from 20000 to 17000 ms. pytactl keeps the previous version.",
             "fingerprint": "sha256:49ea180c9d09c5f2733ddddd4ad24084b0c92852f299d76ff2525b636c61796a",
