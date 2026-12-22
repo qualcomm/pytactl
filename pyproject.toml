@@ -55,7 +55,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["ruff==0.17.6", "pytest"]
+dev = ["ruff==0.17.7", "pytest"]
 
 [project.scripts]
 pytactl = "pytactl.cli:main"
