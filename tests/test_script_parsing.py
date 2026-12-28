@@ -17,10 +17,11 @@ parser's behaviour, not any particular board.
 
 import json
 import logging
+import os
 
 import pytest
 
-from pytactl import debugboard
+from pytactl import PACKAGE_TAC_CONFIG_PATH, debugboard
 
 
 def write_config(tmp_path, script, commands=("battery", "pkey"), variables=None):
@@ -120,6 +121,56 @@ def test_blank_lines_are_not_statements(tmp_path):
 
     board.powerOn()
     assert board.pins["1"].value == 1
+
+
+# --------------------------------------------------------------------------
+# Trailing whitespace and comments
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("eol", ["\n", "\r\n"], ids=["lf", "crlf"])
+@pytest.mark.parametrize(
+    "trailing",
+    ["", " ", "\t", " \t ", "// soft reset", " // soft reset", "\t// soft reset "],
+)
+def test_trailing_text_does_not_change_a_statement(trailing, eol, tmp_path):
+    """Whitespace or a comment after a statement means nothing. A bare call was
+    silently dropped when followed by either (TAC_FTDI_37, TAC_FTDI_39 and
+    TAC_FTDI_71 have a space after the reset that starts bootToUEFI)."""
+    lines = [
+        "def reset()",
+        "\tpkey 1",
+        "def bootToUEFI()",
+        "\treset",
+        "\tdelay 500",
+        "\tlogComment booting",
+        "\tbattery 1",
+    ]
+    script = "".join(line + trailing + eol for line in lines)
+    board = debugboard.Board.create_from_config(write_config(tmp_path, script))
+    calls = []
+    board.reset = lambda: calls.append("reset")
+    board.delay = lambda length: calls.append(("delay", length))
+    board.logComment = lambda comment: calls.append(("log", comment))
+
+    board.bootToUEFI()
+
+    assert calls == ["reset", ("delay", 500), ("log", "booting")]
+    assert board.pins["0"].value == 1
+
+
+@pytest.mark.parametrize("name", ["TAC_FTDI_37", "TAC_FTDI_39", "TAC_FTDI_71"])
+def test_bundled_boot_to_uefi_resets_first(name):
+    path = os.path.join(PACKAGE_TAC_CONFIG_PATH, f"{name}.pinout.json")
+    board = debugboard.Board.create_from_config(path)
+    calls = []
+    board.reset = lambda: calls.append("reset")
+    board.delay = lambda length: calls.append("delay")
+
+    board.bootToUEFI()
+
+    assert calls[0] == "reset"
+    assert calls.count("reset") == 1
 
 
 # --------------------------------------------------------------------------

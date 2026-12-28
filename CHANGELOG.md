@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A config script line that calls another function is no longer silently
+  dropped when a trailing space, tab or `//` comment follows the name.
+  `bootToUEFI` on `TAC_FTDI_37`, `TAC_FTDI_39` and `TAC_FTDI_71` now resets the
+  board first, as their scripts say.
+
 ## [3.5] - 2026-12-15
 
 ### Added

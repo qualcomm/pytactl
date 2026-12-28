@@ -334,11 +334,11 @@ class Board(dict):
                 if not line.lstrip().startswith("//")
             )
 
-            # remove commented lines
-            fix_comments = re.compile(r"\/\/.*")
-            new_script = fix_comments.sub("\r", new_script)
-            fix_comments = re.compile(r"\/\/.*\r")
-            new_script = fix_comments.sub("\r", new_script)
+            # Remove trailing comments along with any whitespace left at the end
+            # of a line. The rewrites below recognise a call to another function
+            # as a bare name ending its line; one they miss is still valid
+            # Python, so it would silently do nothing.
+            new_script = re.sub(r"[ \t]*(//.*)?$", "", new_script, flags=re.MULTILINE)
 
             # Keep the script in its own language, with comments and variables
             # already resolved, for the command check further down: everything
