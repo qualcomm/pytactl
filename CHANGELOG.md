@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5] - 2026-12-15
+
+### Added
+
+- Bundled configs and device catalog entries for SDX85 QMP (`TAC_FTDI_91`),
+  SDX95 QMP5 (`TAC_FTDI_68`), Mavros MTP7950 (`TAC_FTDI_90`), DRACO LEMANS
+  IOT (`TAC_PSOC_93`), Honu CDP (`TAC_FTDI_94`), CACAO XRV5100/XRV5105
+  (`TAC_FTDI_99`) and SDX85 LBR (`TAC_FTDI_75`), synced from upstream QTAC
+  7.0.0 ([#61](https://github.com/qualcomm/pytactl/pull/61),
+  [#70](https://github.com/qualcomm/pytactl/pull/70)).
+
+### Changed
+
+- Boards with a KARUSSELL V2 debug board (USB descriptor `KARUSSELLV2`) use
+  upstream's NordAU/SecaAU RIDE config (`TAC_PIC32CXAuto_86`) instead of the
+  NordAu RIDE one (`TAC_PIC32CXAuto_54`). Power on and off are unchanged; the
+  boot sequences also hold `pms_wdog_dis`, and `bootToEDL` drives `sedl`
+  as well as `pedl`.
+
+### Fixed
+
+- `TAC_PSOC_93` (DRACO LEMANS IOT) loads. pytactl declares the
+  `Optional_GPIO_Hold_Time` variable its script uses, with a default of 0,
+  and indents the script ([#69](https://github.com/qualcomm/pytactl/pull/69)).
+- `TAC_FTDI_90` (Mavros MTP7950) no longer drives the undefined `usb1` and
+  `sedl` pins, which made its power operations fail. `bootToSecondaryEDL` is
+  dropped ([#69](https://github.com/qualcomm/pytactl/pull/69)).
+- `TAC_FTDI_75` (SDX85 LBR) loads. Its `bootToUEFI` delays by `$8000`, which
+  is not a variable; QTAC skips that line and so does pytactl now.
+
 ## [3.4] - 2026-12-03
 
 ### Added
@@ -346,7 +376,8 @@ so it carries a number of breaking changes for anyone upgrading from 1.4.
 Earlier releases are recorded in the git history and in the
 [GitHub releases](https://github.com/qualcomm/pytactl/releases) page.
 
-[Unreleased]: https://github.com/qualcomm/pytactl/compare/v3.4...HEAD
+[Unreleased]: https://github.com/qualcomm/pytactl/compare/v3.5...HEAD
+[3.5]: https://github.com/qualcomm/pytactl/compare/v3.4...v3.5
 [3.4]: https://github.com/qualcomm/pytactl/compare/v3.3...v3.4
 [3.3]: https://github.com/qualcomm/pytactl/compare/v3.2...v3.3
 [3.2]: https://github.com/qualcomm/pytactl/compare/v3.1...v3.2
