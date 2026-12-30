@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Bughopper V2 board is opened by its serial number, not just its USB
   vendor and product ids, so with several plugged in each one drives its own
   board.
+- A board that was not connected when the service started is looked for
+  again on each request, instead of answering 404 until the service is
+  restarted. A missing board is logged at startup.
 
 ## [3.5] - 2026-12-15
 

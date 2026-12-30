@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 import logging
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 from flask import Flask
@@ -36,6 +37,8 @@ boards = {}
 # One single-worker executor per board: requests for the same board are
 # executed one at a time in FIFO order, different boards run in parallel.
 executors = {}
+tac_config = None
+open_lock = threading.Lock()
 
 rparser = reqparse.RequestParser()
 rparser.add_argument(
@@ -43,8 +46,26 @@ rparser.add_argument(
 )
 
 
-def get_board(boardid):
+def find_board(boardid):
+    # A board that was missing when the service started (unplugged, or its
+    # hub not up yet) is looked for again on each request until it appears.
     b = boards.get(boardid)
+    if b is None and boardid in boards:
+        with open_lock:
+            b = boards.get(boardid)
+            if b is None:
+                try:
+                    b = Board.create_board(boardid, tac_config)
+                except Exception as e:
+                    logger.error(f"Opening board {boardid} failed: {e}")
+                if b is not None:
+                    logger.info(f"Board {boardid} found")
+                    boards[boardid] = b
+    return b
+
+
+def get_board(boardid):
+    b = find_board(boardid)
     if b is None:
         raise NotFound(f"unknown board {boardid}")
     return b
@@ -69,7 +90,7 @@ def snapshot_pins(b):
 
 class BoardView(Resource):
     def get(self, boardid):
-        return boards.get(boardid, {})
+        return find_board(boardid) or {}
 
 
 class BoardList(Resource):
@@ -79,7 +100,7 @@ class BoardList(Resource):
 
 class QuickMethodView(Resource):
     def get(self, boardid, name):
-        b = boards.get(boardid, {})
+        b = find_board(boardid)
         if b:
             return b.quick_methods.get(name, {})
         return {}
@@ -102,7 +123,7 @@ class QuickMethodView(Resource):
 
 class QuickMethodList(Resource):
     def get(self, boardid):
-        b = boards.get(boardid, {})
+        b = find_board(boardid)
         if b:
             return b.quick_methods
         return {}
@@ -110,7 +131,7 @@ class QuickMethodList(Resource):
 
 class CommandView(Resource):
     def get(self, boardid, name):
-        b = boards.get(boardid, {})
+        b = find_board(boardid)
         if b:
             return b.commands.get(name, {})
         return {}
@@ -139,7 +160,7 @@ class CommandView(Resource):
 
 class CommandList(Resource):
     def get(self, boardid):
-        b = boards.get(boardid, {})
+        b = find_board(boardid)
         if b:
             return b.commands
         return {}
@@ -147,7 +168,7 @@ class CommandList(Resource):
 
 class PinView(Resource):
     def get(self, boardid, pinid):
-        b = boards.get(boardid, {})
+        b = find_board(boardid)
         if b:
             return b.pins.get(pinid, {})
         return {}
@@ -170,7 +191,7 @@ class PinView(Resource):
 
 class PinList(Resource):
     def get(self, boardid):
-        b = boards.get(boardid, {})
+        b = find_board(boardid)
         if b:
             return b.pins
         return {}
@@ -178,7 +199,7 @@ class PinList(Resource):
 
 class PortView(Resource):
     def get(self, boardid, portid):
-        b = boards.get(boardid, {})
+        b = find_board(boardid)
         if b:
             return b.ports.get(portid, {})
         return {}
@@ -186,7 +207,7 @@ class PortView(Resource):
 
 class PortList(Resource):
     def get(self, boardid):
-        b = boards.get(boardid, {})
+        b = find_board(boardid)
         if b:
             return b.ports
         return {}
@@ -205,8 +226,13 @@ api.add_resource(CommandList, "/<boardid>/command")
 
 
 def run_service(serials, tac_config_path, hostname="0.0.0.0", port=5000):
+    global tac_config
+    tac_config = tac_config_path
     for serial in serials:
-        boards.update({serial: Board.create_board(serial, tac_config_path)})
+        b = Board.create_board(serial, tac_config_path)
+        if b is None:
+            logger.warning(f"Board {serial} not found, will retry on first request")
+        boards.update({serial: b})
         executors[serial] = ThreadPoolExecutor(
             max_workers=1, thread_name_prefix=f"board-{serial}"
         )

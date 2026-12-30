@@ -316,3 +316,30 @@ def test_requests_for_a_board_run_on_its_executor(board, client, monkeypatch):
     assert len(threads) == 2
     assert threads[0] is threads[1]
     assert threads[0] is not threading.current_thread()
+
+
+def test_board_missing_at_start_is_opened_later(
+    prepared_configs, patch_usb_find, monkeypatch, client
+):
+    config_dir, _ = prepared_configs
+    monkeypatch.setattr(service, "tac_config", config_dir)
+    monkeypatch.setitem(service.boards, SERIAL, None)
+    executor = ThreadPoolExecutor(max_workers=1)
+    monkeypatch.setitem(service.executors, SERIAL, executor)
+
+    patch_usb_find(None)
+    assert client.get(f"/{SERIAL}/quick").get_json() == {}
+    assert client.put(f"/{SERIAL}/quick/powerOn").status_code == 404
+
+    patch_usb_find(
+        make_usb_device(
+            debugboard.Board.ID_VENDOR_FTDI,
+            debugboard.Board.ID_PRODUCT_FTDI,
+            SERIAL,
+            "anything",
+        )
+    )
+    assert "powerOn" in client.get(f"/{SERIAL}/quick").get_json()
+    assert client.put(f"/{SERIAL}/quick/powerOn").status_code == 200
+    assert isinstance(service.boards[SERIAL], debugboard.FtdiBoard)
+    executor.shutdown(wait=True)
