@@ -345,6 +345,22 @@ class Board(dict):
             # below rewrites it into Python.
             alpaca_script = new_script
 
+            # A logComment message is free text, so take it out before the
+            # rewrites below can mistake part of it for a statement.
+            log_comments = []
+
+            def extract_log_comment(match):
+                log_comments.append(match.group(2))
+                index = len(log_comments) - 1
+                return f"{match.group(1)}self.logComment(__log_comments[{index}])"
+
+            new_script = re.sub(
+                r"^([ \t]+)logComment[ \t]+(\S.*?)\s*$",
+                extract_log_comment,
+                new_script,
+                flags=re.MULTILINE,
+            )
+
             # fix function definitions
             fix_functions = re.compile(r"\(\)[\s]?", re.MULTILINE)
             new_script = fix_functions.sub("(self):\n", new_script)
@@ -366,12 +382,7 @@ class Board(dict):
             )
             new_script = fix_no_parenthesis_empty.sub(r"self.\1()", new_script)
 
-            fix_log_comment = re.compile(
-                r"logComment\s([a-zA-Z0-9=_\ ]+)\s?$", re.MULTILINE
-            )
-            new_script = fix_log_comment.sub(r'self.logComment("\1")', new_script)
-
-            d = {}
+            d = {"__log_comments": log_comments}
             # nosemgrep: python.lang.security.audit.exec-detected.exec-detected
             exec(new_script, d)
 

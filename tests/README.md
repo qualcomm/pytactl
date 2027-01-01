@@ -105,7 +105,8 @@ so the two cannot drift.
 Cover `Board.parse_script` against small synthetic configs: a tab-indented script
 parses, anything else (spaces, mixed, over-indented) is rejected with the offending
 line numbers, CRLF line endings parse, blank lines are not held to the tab rule,
-script variables are substituted and an undeclared one is reported by name, and a
+script variables are substituted and an undeclared one is reported by name, a
+`logComment` message is passed through whatever text it contains, and a
 command the script drives with no pin behind it is warned about without mistaking
 `delay`, `logComment` or a call to another function for one.
 

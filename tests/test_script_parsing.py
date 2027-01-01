@@ -242,6 +242,33 @@ def test_language_statements_are_not_mistaken_for_commands(tmp_path, caplog):
     board.powerOn()
 
 
+@pytest.mark.parametrize(
+    "message",
+    [
+        "====== powerOn start ======",
+        "step 1",
+        "wait 500 ms",
+        "step 2: usb",
+        "don't panic, it's \"fine\"",
+        "back\\slash",
+        "calling powerOn()",
+    ],
+)
+def test_log_comment_text_is_passed_through(message, tmp_path):
+    """The message is free text, so nothing in it is rewritten as a statement
+    and the statements around it still run."""
+    script = f"def powerOn()\n\tlogComment {message}\n\tbattery 1\n"
+    path = write_config(tmp_path, script, commands=("battery",))
+
+    board = debugboard.Board.create_from_config(path)
+    comments = []
+    board.logComment = comments.append
+    board.powerOn()
+
+    assert comments == [message]
+    assert board.pins["0"].value == 1
+
+
 # --------------------------------------------------------------------------
 # How a config defect reaches the user
 # --------------------------------------------------------------------------
