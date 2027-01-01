@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A `logComment` message in a config script can contain any text. Numbers and
+  punctuation in it no longer make the config fail to load.
+
 ## [3.5] - 2026-12-15
 
 ### Added
